@@ -108,7 +108,7 @@ def analyze_log_file(path: str, accepted_window: int = ACCEPTED_DEPENDENCY_WINDO
         return None
 
 
-def analyze_directory(log_dir: str, output_csv: str) -> None:
+def analyze_directory(log_dir: str, output_csv: str, level_filter: Optional[str] = None) -> None:
     """
     Walk *log_dir* for experiment_*.json files, run interdependence analysis,
     and write a result row for each episode to *output_csv*.
@@ -131,10 +131,19 @@ def analyze_directory(log_dir: str, output_csv: str) -> None:
             # Infer model / order from relative path
             rel   = os.path.relpath(root, log_dir)
             parts = [p for p in rel.split(os.sep) if p and p != "."]
-            model = parts[0] if len(parts) >= 1 else "unknown"
-            order = parts[1] if len(parts) >= 2 else "unknown"
+            if len(parts) >= 2:
+                model = parts[0]
+                order = parts[1]
+            elif len(parts) == 1:
+                model = "unknown"
+                order = parts[0]
+            else:
+                model = "unknown"
+                order = "unknown"
 
             level_name, window = _resolve_level(order)
+            if level_filter and level_name != level_filter:
+                continue  # skip tasks not in the requested level
             print(f"  Analyzing  model={model}  order={order}  file={fname}")
             row = analyze_log_file(path, accepted_window=window)
             if row:
