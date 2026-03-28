@@ -61,6 +61,13 @@ LEVEL_CONFIG: Dict[str, Dict[str, Any]] = {
         ],
         "window": 20,
     },
+    "level_3": {
+        "tasks": [
+            "baked_bell_pepper_soup", "baked_carrot_soup",
+            "baked_mushroom_soup", "baked_potato_soup", "baked_pumpkin_soup",
+        ],
+        "window": 30,
+    },
 }
 
 
@@ -166,5 +173,5 @@ def analyze_directory(log_dir: str, output_csv: str, level_filter: Optional[str]
     print(
         f"\nDone.  {len(rows)} episode(s) analyzed.\n"
         f"Results → {output_csv}\n"
-        f"(accepted_dependency_window = per-level config; L1=10, L2=20)"
+        f"(accepted_dependency_window = per-level config; L1=10, L2=20, L3=30)"
     )

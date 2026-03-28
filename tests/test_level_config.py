@@ -39,3 +39,14 @@ def test_no_task_appears_in_two_levels():
         for task in cfg["tasks"]:
             assert task not in seen, f"{task} appears in multiple levels"
             seen.add(task)
+
+
+def test_level_3_tasks_have_window_30():
+    for task in LEVEL_CONFIG["level_3"]["tasks"]:
+        level, window = _resolve_level(task)
+        assert level == "level_3", f"{task} should be level_3"
+        assert window == 30, f"{task} window should be 30"
+
+
+def test_level_3_has_5_tasks():
+    assert len(LEVEL_CONFIG["level_3"]["tasks"]) == 5
