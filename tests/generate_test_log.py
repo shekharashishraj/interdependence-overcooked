@@ -409,6 +409,148 @@ def _scenario_c_level2(order: str = "boiled_corn_slices") -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Level-3 reference sequences (baked_bell_pepper_soup: cut → bake → cook → deliver)
+# ---------------------------------------------------------------------------
+
+def _scenario_a_level3(order: str = "baked_bell_pepper_soup") -> dict:
+    """
+    Scenario A (Level 3): post-bake counter handoff of baked_bell_pepper_slices
+    between utensils → 1 constructive interdependency.
+
+    Agent 1 fetches the dish early (t=1), then after accepting the handoff
+    puts the slices in pot, cooks, picks up the dish again before filling.
+
+    Timeline:
+      t=1  A0 picks up bell_pepper from dispenser;  A1 picks up dish from dish_dispenser
+      t=2  A0 puts bell_pepper in cutting_board0
+      t=3  A0 cuts cutting_board0
+      t=4  A0 picks up bell_pepper_slices from cutting_board0
+      t=5  A0 puts bell_pepper_slices in oven0
+      t=6  A0 bakes oven0
+      t=7  A0 picks up baked_bell_pepper_slices from oven0
+      t=8  A0 places baked_bell_pepper_slices on counter     ← TRIGGER
+      t=9  A1 picks up baked_bell_pepper_slices from counter ← ACCEPTANCE (Δt=1)
+      t=10 A1 puts baked_bell_pepper_slices in pot0
+      t=11 A1 cooks pot0
+      t=12 A1 picks up dish from dish_dispenser
+      t=13 A1 fills dish with food from pot0
+      t=14 A1 delivers soup
+    """
+    a0 = [
+        {"timestamp": 1,  "action": "pickup(bell_pepper,ingredient_dispenser)"},
+        {"timestamp": 2,  "action": "put_obj_in_utensil(cutting_board0)"},
+        {"timestamp": 3,  "action": "cut(cutting_board0)"},
+        {"timestamp": 4,  "action": "pickup(bell_pepper_slices,cutting_board0)"},
+        {"timestamp": 5,  "action": "put_obj_in_utensil(oven0)"},
+        {"timestamp": 6,  "action": "bake(oven0)"},
+        {"timestamp": 7,  "action": "pickup(baked_bell_pepper_slices,oven0)"},
+        {"timestamp": 8,  "action": "place_obj_on_counter()"},
+    ]
+    a1 = [
+        {"timestamp": 1,  "action": "pickup(dish,dish_dispenser)"},
+        {"timestamp": 9,  "action": "pickup(baked_bell_pepper_slices,counter)"},
+        {"timestamp": 10, "action": "put_obj_in_utensil(pot0)"},
+        {"timestamp": 11, "action": "cook(pot0)"},
+        {"timestamp": 12, "action": "pickup(dish,dish_dispenser)"},
+        {"timestamp": 13, "action": "fill_dish_with_food(pot0)"},
+        {"timestamp": 14, "action": "deliver_soup()"},
+    ]
+    return build_episode(
+        order=order, agent0_actions=a0, agent1_actions=a1,
+        score=20, order_finished=[order], total_steps=16,
+        order_list=[order],
+    )
+
+
+def _scenario_b_level3(order: str = "baked_bell_pepper_soup") -> dict:
+    """
+    Scenario B (Level 3): Agent 0 does full pipeline alone, no counter handoff.
+    Expected result: 0 interdependencies.
+
+    Timeline:
+      t=1  A0 picks up bell_pepper from dispenser
+      t=2  A0 puts bell_pepper in cutting_board0
+      t=3  A0 cuts cutting_board0
+      t=4  A0 picks up bell_pepper_slices from cutting_board0
+      t=5  A0 puts bell_pepper_slices in oven0
+      t=6  A0 bakes oven0
+      t=7  A0 picks up baked_bell_pepper_slices from oven0
+      t=8  A0 puts baked_bell_pepper_slices in pot0
+      t=9  A0 cooks pot0
+      t=10 A0 picks up dish from dish_dispenser
+      t=11 A0 fills dish with food from pot0
+      t=12 A0 delivers soup
+    """
+    a0 = [
+        {"timestamp": 1,  "action": "pickup(bell_pepper,ingredient_dispenser)"},
+        {"timestamp": 2,  "action": "put_obj_in_utensil(cutting_board0)"},
+        {"timestamp": 3,  "action": "cut(cutting_board0)"},
+        {"timestamp": 4,  "action": "pickup(bell_pepper_slices,cutting_board0)"},
+        {"timestamp": 5,  "action": "put_obj_in_utensil(oven0)"},
+        {"timestamp": 6,  "action": "bake(oven0)"},
+        {"timestamp": 7,  "action": "pickup(baked_bell_pepper_slices,oven0)"},
+        {"timestamp": 8,  "action": "put_obj_in_utensil(pot0)"},
+        {"timestamp": 9,  "action": "cook(pot0)"},
+        {"timestamp": 10, "action": "pickup(dish,dish_dispenser)"},
+        {"timestamp": 11, "action": "fill_dish_with_food(pot0)"},
+        {"timestamp": 12, "action": "deliver_soup()"},
+    ]
+    a1: list = []
+    return build_episode(
+        order=order, agent0_actions=a0, agent1_actions=a1,
+        score=20, order_finished=[order], total_steps=14,
+        order_list=[order],
+    )
+
+
+def _scenario_c_level3(order: str = "baked_bell_pepper_soup") -> dict:
+    """
+    Scenario C (Level 3): counter handoff BUT pickup is 27 timesteps later
+    (Δt=27 > window=30 in the spec) → should detect 0 interdependencies.
+
+    Timeline:
+      t=1  A0 picks up bell_pepper from dispenser
+      t=2  A0 puts bell_pepper in cutting_board0
+      t=3  A0 cuts cutting_board0
+      t=4  A0 picks up bell_pepper_slices from cutting_board0
+      t=5  A0 puts bell_pepper_slices in oven0
+      t=6  A0 bakes oven0
+      t=7  A0 picks up baked_bell_pepper_slices from oven0
+      t=8  A0 places baked_bell_pepper_slices on counter   ← TRIGGER
+      t=9..t=34  both agents [NONE]  (26 no-op steps)
+      t=35 A1 picks up baked_bell_pepper_slices from counter ← Δt=27, outside window
+      t=36 A1 puts baked_bell_pepper_slices in pot0
+      t=37 A1 cooks pot0
+      t=38 A1 picks up dish from dish_dispenser
+      t=39 A1 fills dish with food from pot0
+      t=40 A1 delivers soup
+    """
+    a0 = [
+        {"timestamp": 1,  "action": "pickup(bell_pepper,ingredient_dispenser)"},
+        {"timestamp": 2,  "action": "put_obj_in_utensil(cutting_board0)"},
+        {"timestamp": 3,  "action": "cut(cutting_board0)"},
+        {"timestamp": 4,  "action": "pickup(bell_pepper_slices,cutting_board0)"},
+        {"timestamp": 5,  "action": "put_obj_in_utensil(oven0)"},
+        {"timestamp": 6,  "action": "bake(oven0)"},
+        {"timestamp": 7,  "action": "pickup(baked_bell_pepper_slices,oven0)"},
+        {"timestamp": 8,  "action": "place_obj_on_counter()"},
+    ]
+    a1 = [
+        {"timestamp": 35, "action": "pickup(baked_bell_pepper_slices,counter)"},
+        {"timestamp": 36, "action": "put_obj_in_utensil(pot0)"},
+        {"timestamp": 37, "action": "cook(pot0)"},
+        {"timestamp": 38, "action": "pickup(dish,dish_dispenser)"},
+        {"timestamp": 39, "action": "fill_dish_with_food(pot0)"},
+        {"timestamp": 40, "action": "deliver_soup()"},
+    ]
+    return build_episode(
+        order=order, agent0_actions=a0, agent1_actions=a1,
+        score=20, order_finished=[order], total_steps=42,
+        order_list=[order],
+    )
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -456,6 +598,30 @@ if __name__ == "__main__":
         episode = fn(_LEVEL2_ORDER)
         fpath = os.path.join(
             _level2_output_dir, f"experiment_test_{suffix}.json"
+        )
+        with open(fpath, "w") as _f:
+            json.dump(episode, _f, indent=2)
+        print(f"  Generated: {fpath}")
+        paths.append(fpath)
+
+    print(f"\n{len(paths)} total files created.")
+
+    # --- Level-3 scenarios (baked_bell_pepper_soup) ---
+    print("\nGenerating synthetic test logs for Level-3 tasks …\n")
+    _LEVEL3_ORDER = "baked_bell_pepper_soup"
+    _level3_output_dir = os.path.join(
+        os.path.dirname(__file__), "..", "test_data", _LEVEL3_ORDER
+    )
+    os.makedirs(_level3_output_dir, exist_ok=True)
+
+    for suffix, fn in [
+        ("scenario_A_level3", _scenario_a_level3),
+        ("scenario_B_level3", _scenario_b_level3),
+        ("scenario_C_level3", _scenario_c_level3),
+    ]:
+        episode = fn(_LEVEL3_ORDER)
+        fpath = os.path.join(
+            _level3_output_dir, f"experiment_test_{suffix}.json"
         )
         with open(fpath, "w") as _f:
             json.dump(episode, _f, indent=2)
