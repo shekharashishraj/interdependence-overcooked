@@ -13,9 +13,8 @@ Expected log directory structure (mirrors Collab-Overcooked evaluation):
 
 Output CSV columns
 ------------------
-  model, order, file, succeeded, total_score,
-  constructive, non_constructive, looping, irrelevant,
-  total_interdependencies, interdependence_density, accepted_dependency_rate
+  Episode metadata: model, order, level, accepted_window, file, succeeded, total_score
+  Interdependence metrics (prefix metric_): counts, rates, and derived scores
 """
 
 import csv
@@ -35,14 +34,14 @@ _FIELDNAMES = [
     "file",
     "succeeded",
     "total_score",
-    "constructive",
-    "non_constructive",
-    "looping",
-    "irrelevant",
-    "total_interdependencies",
-    "total_triggered_placements",
-    "interdependence_density",
-    "accepted_dependency_rate",
+    "metric_constructive",
+    "metric_non_constructive",
+    "metric_looping",
+    "metric_irrelevant",
+    "metric_total_interdependencies",
+    "metric_total_triggered_placements",
+    "metric_interdependence_density",
+    "metric_accepted_dependency_rate",
 ]
 
 LEVEL_CONFIG: Dict[str, Dict[str, Any]] = {
@@ -98,17 +97,17 @@ def analyze_log_file(path: str, accepted_window: int = ACCEPTED_DEPENDENCY_WINDO
         result = detect_interdependencies(events, delivered, accepted_window=accepted_window)
 
         return {
-            "file":                       os.path.basename(path),
-            "succeeded":                  episode.succeeded,
-            "total_score":                episode.total_score,
-            "constructive":               result.constructive,
-            "non_constructive":           result.non_constructive,
-            "looping":                    result.looping,
-            "irrelevant":                 result.irrelevant,
-            "total_interdependencies":    result.total,
-            "total_triggered_placements": result.total_triggered_placements,
-            "interdependence_density":    round(result.interdependence_density, 4),
-            "accepted_dependency_rate":   round(result.accepted_dependency_rate, 4),
+            "file":                               os.path.basename(path),
+            "succeeded":                          episode.succeeded,
+            "total_score":                        episode.total_score,
+            "metric_constructive":                result.constructive,
+            "metric_non_constructive":            result.non_constructive,
+            "metric_looping":                     result.looping,
+            "metric_irrelevant":                  result.irrelevant,
+            "metric_total_interdependencies":   result.total,
+            "metric_total_triggered_placements":  result.total_triggered_placements,
+            "metric_interdependence_density":     round(result.interdependence_density, 4),
+            "metric_accepted_dependency_rate":    round(result.accepted_dependency_rate, 4),
         }
     except Exception as e:
         print(f"  [WARN] Could not process {path}: {e}")

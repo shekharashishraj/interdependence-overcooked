@@ -1,4 +1,4 @@
-model,order,file,succeeded,total_score,constructive,non_constructive,looping,irrelevant,total_interdependencies,total_triggered_placements,interdependence_density,accepted_dependency_rate
+model,order,file,succeeded,total_score,metric_constructive,metric_non_constructive,metric_looping,metric_irrelevant,metric_total_interdependencies,metric_total_triggered_placements,metric_interdependence_density,metric_accepted_dependency_rate
 boiled_sweet_potato,unknown,experiment_2026-03-28_10-28-40_boiled_sweet_potato_scenario_A.json,True,20,1,0,0,0,1,1,1.0,1.0
 boiled_sweet_potato,unknown,experiment_2026-03-28_10-28-40_boiled_sweet_potato_scenario_B.json,True,20,0,0,0,0,0,0,0.0,0.0
 boiled_sweet_potato,unknown,experiment_2026-03-28_10-28-40_boiled_sweet_potato_scenario_C.json,True,20,0,0,0,0,0,1,0.0,0.0

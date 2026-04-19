@@ -1,0 +1,16 @@
+{
+  "strictly_valid": false,
+  "first_invalid_step": 7,
+  "violations": [
+    {
+      "step_index": 7,
+      "timestamp": 6,
+      "raw_action": "pickup(corn_slices,counter)",
+      "grounded_action": "(pickup-from-counter a1 corn_slices_001 counter_slot1)",
+      "category": "hand_occupancy_violation",
+      "missing_preconditions": [
+        "(handempty a1)"
+      ]
+    }
+  ]
+}

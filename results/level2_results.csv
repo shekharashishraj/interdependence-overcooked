@@ -1,4 +1,4 @@
-model,order,level,accepted_window,file,succeeded,total_score,constructive,non_constructive,looping,irrelevant,total_interdependencies,total_triggered_placements,interdependence_density,accepted_dependency_rate
+model,order,level,accepted_window,file,succeeded,total_score,metric_constructive,metric_non_constructive,metric_looping,metric_irrelevant,metric_total_interdependencies,metric_total_triggered_placements,metric_interdependence_density,metric_accepted_dependency_rate
 gpt-4o,baked_pumpkin_slices,level_2,20,experiment_2026-03-28_12-07-35_baked_pumpkin_slices.json,True,20,1,0,0,0,1,2,1.0,0.5
 gpt-4o,baked_pumpkin_slices,level_2,20,experiment_2026-03-28_12-08-02_baked_pumpkin_slices.json,True,20,1,0,0,0,1,1,1.0,1.0
 gpt-4o,baked_pumpkin_slices,level_2,20,experiment_2026-03-28_12-09-25_baked_pumpkin_slices.json,True,20,1,0,0,0,1,3,1.0,0.3333
